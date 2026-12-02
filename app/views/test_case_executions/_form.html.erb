@@ -80,6 +80,9 @@
     <%= form.label l :label_attachment_plural %>
     <%= render partial: 'attachments/form' %>
   </p>
+  <% @test_case_execution.custom_field_values.each do |value| %>
+    <p><%= custom_field_tag_with_label :test_case_execution, value %></p>
+  <% end %>
 </div>
 
 <%= javascript_tag "observeAutocompleteField('defect_issue_id', '#{escape_javascript auto_complete_issues_path(project_id: @project, issue_id: @test_case_execution.defect_issue_id)}')" %>

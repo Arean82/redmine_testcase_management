@@ -1,4 +1,5 @@
 class TestCase < ApplicationRecord
+  acts_as_customizable
   include TestCaseManagement::Auditable
   include Redmine::SafeAttributes
   include TestCaseManagement::SafeAttributes

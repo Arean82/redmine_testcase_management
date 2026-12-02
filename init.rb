@@ -126,3 +126,15 @@ Redmine::Search.register :test_plans
 }.each do |type, extension|
   Mime::Type.register(type, extension) unless Mime::Type.lookup_by_extension(extension)
 end
+
+Rails.application.config.to_prepare do
+  if defined?(CustomFieldsHelper::CUSTOM_FIELDS_TABS)
+    [
+      { name: 'TestCaseCustomField', partial: 'custom_fields/index', label: :label_test_cases },
+      { name: 'TestPlanCustomField', partial: 'custom_fields/index', label: :label_test_plans },
+      { name: 'TestCaseExecutionCustomField', partial: 'custom_fields/index', label: :label_test_case_executions }
+    ].each do |tab|
+      CustomFieldsHelper::CUSTOM_FIELDS_TABS << tab unless CustomFieldsHelper::CUSTOM_FIELDS_TABS.any? { |t| t[:name] == tab[:name] }
+    end
+  end
+end

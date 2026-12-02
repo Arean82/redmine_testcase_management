@@ -385,7 +385,6 @@ Plugin settings (*Administration -> Plugins -> Redmine Testcase Management -> Co
 
 * **PostgreSQL only.** The migrations use deferrable foreign keys and the plugin is tested against
   PostgreSQL; MySQL/MariaDB are not supported.
-* **Custom fields are not supported** on test plans, test cases or executions.
 * **Test steps are plain text.** Inline images/screenshots can be attached to the test case or the
   execution, not to an individual step.
 * **Issue-page block** shows at most 50 linked executions per issue.
