@@ -383,10 +383,8 @@ Plugin settings (*Administration -> Plugins -> Redmine Testcase Management -> Co
   | Test cases | environment, owner, case state, priority | edit, assign owner, delete |
   | Test executions | status, executor, execution date | edit, assign executor, change status, delete |
 
-* **Database support:** Tested on PostgreSQL; deferrable foreign keys are automatically skipped on MySQL/MariaDB/SQLite.
 * **Test steps are plain text.** Inline images/screenshots can be attached to the test case or the
   execution, not to an individual step.
-* **Issue-page block** shows up to 50 linked executions per issue by default (configurable in plugin settings).
 * **Global search** delivers results through Redmine's built-in search. If another plugin replaces
   the search page (for example `redmine_full_text_search`), that plugin answers the request and
   indexes the data itself.
