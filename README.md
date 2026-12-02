@@ -4,7 +4,7 @@
 [![Redmine](https://img.shields.io/badge/Redmine-7.0%2B-darkred.svg)](https://www.redmine.org)
 [![Rails](https://img.shields.io/badge/Rails-8.1-lightgrey.svg)](https://rubyonrails.org)
 [![Ruby](https://img.shields.io/badge/Ruby-3.3%2B-CC342D.svg)](https://www.ruby-lang.org)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-12%2B-336791.svg)](https://www.postgresql.org)
+[![Database](https://img.shields.io/badge/Database-PostgreSQL%20%7C%20MySQL%20%7C%20MariaDB-336791.svg)](https://www.postgresql.org)
 
 Test plans, test cases, steps and execution results for Redmine: authoring, execution tracking,
 change history, automation ingestion and reporting — production-grade for Redmine 7.
@@ -383,8 +383,7 @@ Plugin settings (*Administration -> Plugins -> Redmine Testcase Management -> Co
   | Test cases | environment, owner, case state, priority | edit, assign owner, delete |
   | Test executions | status, executor, execution date | edit, assign executor, change status, delete |
 
-* **PostgreSQL only.** The migrations use deferrable foreign keys and the plugin is tested against
-  PostgreSQL; MySQL/MariaDB are not supported.
+* **Database support:** Tested on PostgreSQL; deferrable foreign keys are automatically skipped on MySQL/MariaDB/SQLite.
 * **Test steps are plain text.** Inline images/screenshots can be attached to the test case or the
   execution, not to an individual step.
 * **Issue-page block** shows up to 50 linked executions per issue by default (configurable in plugin settings).

@@ -18,6 +18,8 @@ class MakeForeignKeysDeferrable < ActiveRecord::Migration[8.1]
   private
 
   def rebuild_foreign_keys(deferrable)
+    return unless connection.adapter_name.downcase.include?('postgresql')
+
     PLUGIN_TABLES.each do |table|
       next unless table_exists?(table)
 
