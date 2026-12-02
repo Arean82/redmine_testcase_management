@@ -1,0 +1,51 @@
+<h2><%= l(:label_test_execution_statuses) %></h2>
+
+<div class="box tabular">
+  <%= form_for @test_execution_status, :url => project_test_execution_statuses_path(@project), :method => :post do |form| %>
+    <%= render :partial => 'form', :locals => { :form => form } %>
+    <p><%= submit_tag l(:button_add) %></p>
+  <% end %>
+</div>
+
+<table class="list">
+  <thead>
+    <tr>
+      <th><%= l(:field_name) %></th>
+      <th><%= l(:field_status_key) %></th>
+      <th><%= l(:field_category) %></th>
+      <th><%= l(:field_position) %></th>
+      <th><%= l(:field_default) %></th>
+      <th><%= l(:field_final) %></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @statuses.each do |status| %>
+      <tr>
+        <td>
+          <% if status.color.present? %>
+            <span style="display:inline-block;width:10px;height:10px;background:<%= h(status.color) %>;"></span>
+          <% end %>
+          <%= status.name %>
+        </td>
+        <td><code><%= status.key %></code></td>
+        <td><%= l("label_status_category_#{status.category}", :default => status.category) %></td>
+        <td><%= status.position %></td>
+        <td><%= checked_image status.is_default %></td>
+        <td><%= checked_image status.is_final %></td>
+        <td class="buttons">
+          <% if status.project_id.nil? %>
+            <span class="icon icon-lock" title="<%= l(:label_system_status) %>"></span>
+          <% else %>
+            <%= link_to l(:button_edit), edit_project_test_execution_status_path(@project, status), :class => 'icon icon-edit' %>
+            <%= link_to l(:button_delete), project_test_execution_status_path(@project, status),
+                        :method => :delete, :class => 'icon icon-del',
+                        :data => { :confirm => l(:text_are_you_sure) } %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p><%= link_to l(:button_back), project_test_cases_path(@project), :class => 'icon icon-back' %></p>

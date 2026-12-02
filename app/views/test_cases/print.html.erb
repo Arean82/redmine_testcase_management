@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="<%= current_language.to_s %>">
+<head>
+  <meta charset="utf-8">
+  <title><%= "#{l(:label_test_case)} ##{@test_case.id} #{@test_case.name}" %></title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #222; margin: 24px; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    h2 { font-size: 14px; margin: 20px 0 6px; border-bottom: 1px solid #ccc; padding-bottom: 2px; }
+    .meta { color: #555; margin-bottom: 16px; }
+    .meta span { margin-right: 16px; white-space: nowrap; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #bbb; padding: 4px 6px; text-align: left; vertical-align: top; }
+    th { background: #f0f0f0; }
+    dl { margin: 0; }
+    dt { font-weight: bold; margin-top: 8px; }
+    dd { margin: 0; white-space: pre-wrap; }
+    @media print { .no-print { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <p class="no-print"><a href="#" onclick="window.print(); return false;"><%= l(:button_print) %></a></p>
+
+  <h1><%= "#{l(:label_test_case)} ##{@test_case.id} #{@test_case.name}" %></h1>
+  <div class="meta">
+    <span><%= l(:field_user) %>: <%= @test_case.user&.name %></span>
+    <span><%= l(:field_case_state) %>: <%= @test_case.case_state ? l("label_case_state_#{@test_case.case_state}", default: @test_case.case_state) : l(:label_none) %></span>
+    <span><%= l(:field_priority) %>: <%= @test_case.priority.presence || l(:label_none) %></span>
+    <span><%= l(:field_subsystem) %>: <%= @test_case.subsystem.presence || l(:label_none) %></span>
+    <span><%= l(:field_environment) %>: <%= @test_case.environment.presence || l(:label_none) %></span>
+    <span><%= l(:field_project) %>: <%= @test_case.project&.name %></span>
+  </div>
+
+  <h2><%= l(:label_test_case_details) %></h2>
+  <dl>
+    <dt><%= l(:field_preconditions) %></dt>
+    <dd><%= @test_case.preconditions.presence || l(:label_none) %></dd>
+    <dt><%= l(:field_scenario) %></dt>
+    <dd><%= @test_case.scenario.presence || l(:label_none) %></dd>
+    <dt><%= l(:field_expected) %></dt>
+    <dd><%= @test_case.expected.presence || l(:label_none) %></dd>
+  </dl>
+
+  <% if @test_case.test_case_steps.any? %>
+    <h2><%= l(:label_test_case_steps) %></h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 3em;">#</th>
+          <th><%= l(:field_action) %></th>
+          <th><%= l(:field_expected_result) %></th>
+          <th><%= l(:field_test_data) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @test_case.test_case_steps.each_with_index do |step, index| %>
+          <tr>
+            <td><%= index + 1 %></td>
+            <td><%= step.action %></td>
+            <td><%= step.expected_result %></td>
+            <td><%= step.test_data %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</body>
+</html>

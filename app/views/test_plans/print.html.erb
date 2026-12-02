@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="<%= current_language.to_s %>">
+<head>
+  <meta charset="utf-8">
+  <title><%= "#{l(:label_test_plan)} ##{@test_plan.id} #{@test_plan.name}" %></title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #222; margin: 24px; }
+    h1 { font-size: 18px; margin: 0 0 4px; }
+    h2 { font-size: 14px; margin: 20px 0 6px; border-bottom: 1px solid #ccc; padding-bottom: 2px; }
+    .meta { color: #555; margin-bottom: 16px; }
+    .meta span { margin-right: 16px; white-space: nowrap; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { border: 1px solid #bbb; padding: 4px 6px; text-align: left; vertical-align: top; }
+    th { background: #f0f0f0; }
+    .notes { white-space: pre-wrap; margin-bottom: 16px; }
+    @media print { .no-print { display: none; } body { margin: 0; } }
+  </style>
+</head>
+<body>
+  <p class="no-print"><a href="#" onclick="window.print(); return false;"><%= l(:button_print) %></a></p>
+
+  <h1><%= "#{l(:label_test_plan)} ##{@test_plan.id} #{@test_plan.name}" %></h1>
+  <div class="meta">
+    <span><%= l(:field_project) %>: <%= @test_plan.project&.name %></span>
+    <span><%= l(:field_user) %>: <%= @test_plan.user&.name %></span>
+    <span><%= l(:field_plan_state) %>: <%= @test_plan.plan_state ? l("label_plan_state_#{@test_plan.plan_state}", default: @test_plan.plan_state) : l(:label_none) %></span>
+    <span><%= l(:field_begin_date) %>: <%= yyyymmdd_date(@test_plan.begin_date) %></span>
+    <span><%= l(:field_end_date) %>: <%= yyyymmdd_date(@test_plan.end_date) %></span>
+    <span><%= l(:field_estimated_bug) %>: <%= @test_plan.estimated_bug %></span>
+  </div>
+
+  <% if @test_plan.notes.present? %>
+    <h2><%= l(:field_notes) %></h2>
+    <div class="notes"><%= @test_plan.notes %></div>
+  <% end %>
+
+  <h2><%= l(:label_test_cases) %></h2>
+  <% cases = @test_plan.test_cases.order(:id) %>
+  <% if cases.empty? %>
+    <p><%= l(:label_no_data) %></p>
+  <% else %>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 3em;">#</th>
+          <th><%= l(:field_test_case_name) %></th>
+          <th><%= l(:field_user) %></th>
+          <th><%= l(:field_environment) %></th>
+          <th><%= l(:field_subsystem) %></th>
+          <th><%= l(:field_case_state) %></th>
+          <th><%= l(:field_priority) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% cases.each do |test_case| %>
+          <tr>
+            <td><%= test_case.id %></td>
+            <td><%= test_case.name %></td>
+            <td><%= test_case.user&.name %></td>
+            <td><%= test_case.environment %></td>
+            <td><%= test_case.subsystem %></td>
+            <td><%= test_case.case_state ? l("label_case_state_#{test_case.case_state}", default: test_case.case_state) : l(:label_none) %></td>
+            <td><%= test_case.priority %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</body>
+</html>

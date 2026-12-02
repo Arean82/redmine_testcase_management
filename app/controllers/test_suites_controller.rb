@@ -1,0 +1,63 @@
+# Project-level catalogue of test suites (optionally nested one level deep).
+class TestSuitesController < ApplicationController
+  include ApplicationsHelper
+
+  before_action :find_project_id
+  before_action :authorize_manage_settings
+  before_action :find_suite, :only => [:edit, :update, :destroy]
+
+  def index
+    @suites = TestSuite.where(:project_id => @project.id).ordered.to_a
+    @test_suite = TestSuite.new(:project_id => @project.id)
+  end
+
+  def create
+    @test_suite = TestSuite.new(:project_id => @project.id)
+    @test_suite.safe_attributes = suite_attributes
+    if @test_suite.save
+      flash[:notice] = l(:notice_successful_create)
+      redirect_to project_test_suites_path(@project)
+    else
+      @suites = TestSuite.where(:project_id => @project.id).ordered.to_a
+      render :index, :status => :unprocessable_entity
+    end
+  end
+
+  def edit; end
+
+  def update
+    @test_suite.safe_attributes = suite_attributes
+    if @test_suite.save
+      flash[:notice] = l(:notice_successful_update)
+      redirect_to project_test_suites_path(@project)
+    else
+      render :edit, :status => :unprocessable_entity
+    end
+  end
+
+  def destroy
+    @test_suite.destroy
+    flash[:notice] = l(:notice_successful_delete)
+    redirect_to project_test_suites_path(@project)
+  end
+
+  private
+
+  def find_suite
+    @test_suite = TestSuite.where(:project_id => @project.id).find(params[:id])
+  rescue ActiveRecord::RecordNotFound
+    render_404
+  end
+
+  def authorize_manage_settings
+    return true if User.current.allowed_to?(:manage_testcase_settings, @project)
+
+    deny_access
+  end
+
+  def suite_attributes
+    attributes = params.require(:test_suite).permit(:name, :description, :position, :parent_id).to_h
+    attributes[:parent_id] = nil if attributes[:parent_id].blank?
+    attributes
+  end
+end

@@ -1,0 +1,27 @@
+<p><%= label_tag("settings[test_cases_export_limit]",
+                 l("settings_test_cases_export_limit")) %>
+   <%= number_field_tag("settings[test_cases_export_limit]",
+                        settings["test_cases_export_limit"],
+                        { min: 0, step: 1 }) %></p>
+<p><%= label_tag("settings[test_plans_export_limit]",
+                 l("settings_test_plans_export_limit")) %>
+   <%= number_field_tag("settings[test_plans_export_limit]",
+                        settings["test_plans_export_limit"],
+                        { min: 0, step: 1 }) %></p>
+<p><%= label_tag("settings[test_case_executions_export_limit]",
+                 l("settings_test_case_executions_export_limit")) %>
+   <%= number_field_tag("settings[test_case_executions_export_limit]",
+                        settings["test_case_executions_export_limit"],
+                        { min: 0, step: 1 }) %></p>
+
+<p><%= label_tag("settings[issue_tab_trackers]",
+                 l("settings_issue_tab_trackers")) %>
+   <%= text_field_tag("settings[issue_tab_trackers]",
+                      settings["issue_tab_trackers"],
+                      { size: 40, placeholder: l("settings_issue_tab_trackers_hint") }) %>
+   <em class="info"><%= l("settings_issue_tab_trackers_hint") %></em></p>
+
+<p><%= label_tag("settings[copy_executions_on_issue_copy]",
+                 l("settings_copy_executions_on_issue_copy")) %>
+   <%= check_box_tag("settings[copy_executions_on_issue_copy]", "1",
+                     settings["copy_executions_on_issue_copy"].to_s == "1") %></p>

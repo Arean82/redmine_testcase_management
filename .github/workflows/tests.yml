@@ -1,0 +1,97 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Redmine ${{ matrix.redmine }} / ${{ matrix.db }} / ruby ${{ matrix.ruby }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        redmine: ['7.0-stable']
+        db: ['postgresql']
+        ruby: ['3.3']
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: redmine_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      RAILS_ENV: test
+      PGPASSWORD: postgres
+
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+        with:
+          path: plugin
+
+      - name: Checkout Redmine ${{ matrix.redmine }}
+        uses: actions/checkout@v4
+        with:
+          repository: redmine/redmine
+          ref: ${{ matrix.redmine }}
+          path: redmine
+
+      - name: Link plugin into Redmine
+        run: |
+          ln -s "$GITHUB_WORKSPACE/plugin" redmine/plugins/redmine_testcase_management
+          cat > redmine/config/database.yml <<'YAML'
+          test:
+            adapter: postgresql
+            database: redmine_test
+            host: 127.0.0.1
+            username: postgres
+            password: postgres
+            encoding: utf8
+          YAML
+
+      - name: Set up Ruby ${{ matrix.ruby }}
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+          bundler-cache: true
+          working-directory: redmine
+
+      - name: Set up Chrome (needed by the system tests)
+        uses: browser-actions/setup-chrome@v1
+        with:
+          install-chromedriver: true
+
+      - name: Prepare database
+        working-directory: redmine
+        run: |
+          bundle exec rake db:migrate
+          bundle exec rake redmine:plugins:migrate NAME=redmine_testcase_management
+
+      - name: Run plugin tests
+        working-directory: redmine
+        run: bundle exec rake redmine:plugins:test NAME=redmine_testcase_management
+        env:
+          # System tests drive a headless Chrome installed by the step above.
+          CHROME_BIN: /usr/bin/google-chrome
+
+      - name: Verify standard uninstall (VERSION=0 rollback)
+        working-directory: redmine
+        run: |
+          bundle exec rake redmine:plugins:migrate NAME=redmine_testcase_management VERSION=0
+          bundle exec rails runner 'abort "plugin tables left behind" if ActiveRecord::Base.connection.tables.grep(/\Atest_/).any?'
+          if psql -h 127.0.0.1 -U postgres -d redmine_test -tAc \
+              "select 1 from schema_migrations where version like '%-redmine_testcase_management'" | grep -q 1; then
+            echo "plugin migration rows left behind" >&2
+            exit 1
+          fi

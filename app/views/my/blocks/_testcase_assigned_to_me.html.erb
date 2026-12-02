@@ -1,0 +1,41 @@
+<% test_cases = ::TestCase.visible(User.current).
+                  where(:user_id => User.current.id).
+                  includes(:project, :test_environment).
+                  order(:updated_at => :desc).
+                  limit(20).
+                  select { |test_case| test_case.project&.module_enabled?(:testcase_management) }.
+                  first(10) %>
+
+<h3><%= l('my.blocks.testcase_assigned_to_me', :default => l(:label_my_test_cases)) %></h3>
+
+<% if test_cases.empty? %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% else %>
+  <table class="list">
+    <thead>
+      <tr>
+        <th><%= l(:field_test_case_name) %></th>
+        <th><%= l(:field_project) %></th>
+        <th><%= l(:field_case_state) %></th>
+        <th><%= l(:field_latest_status) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% test_cases.each do |test_case| %>
+        <% status = test_case.latest_status %>
+        <tr>
+          <td><%= link_to "##{test_case.id} #{test_case.name}",
+                          project_test_case_path(:project_id => test_case.project_id, :id => test_case.id) %></td>
+          <td><%= test_case.project&.name %></td>
+          <td><%= test_case.case_state ? l("label_case_state_#{test_case.case_state}", :default => test_case.case_state) : l(:label_none) %></td>
+          <td>
+            <% if status&.color.present? %>
+              <span style="display:inline-block;width:8px;height:8px;background:<%= h(status.color) %>;"></span>
+            <% end %>
+            <%= status&.name || l(:label_none) %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

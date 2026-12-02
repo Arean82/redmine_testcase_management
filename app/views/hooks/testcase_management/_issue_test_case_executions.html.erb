@@ -1,0 +1,35 @@
+<% if executions.any? %>
+  <div class="testcase-management-issue-executions">
+    <h3><%= l(:label_test_case_executions) %></h3>
+    <table class="list">
+      <thead>
+        <tr>
+          <th><%= l(:field_test_case) %></th>
+          <th><%= l(:field_latest_status) %></th>
+          <th><%= l(:field_user) %></th>
+          <th><%= l(:field_execution_date) %></th>
+          <th><%= l(:field_comment) %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% executions.each do |execution| %>
+          <tr>
+            <td>
+              <% if execution.test_case %>
+                <%= link_to "##{execution.test_case.id} #{execution.test_case.name}",
+                            project_test_case_path(:project_id => execution.project_id,
+                                                   :id => execution.test_case_id) %>
+              <% else %>
+                #<%= execution.test_case_id %>
+              <% end %>
+            </td>
+            <td><%= execution.status&.name %></td>
+            <td><%= execution.executor&.name %></td>
+            <td><%= format_date(execution.execution_date) %></td>
+            <td><%= execution.comment %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

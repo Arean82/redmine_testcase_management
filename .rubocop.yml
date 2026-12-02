@@ -1,0 +1,26 @@
+# Static analysis for the plugin itself.
+#
+# Redmine's host application excludes plugins from its RuboCop run, so the
+# plugin ships its own configuration. Only defect-oriented departments are
+# enabled: style/layout are inherited from the host project's conventions and
+# would otherwise drown the report in noise.
+AllCops:
+  TargetRubyVersion: 3.3
+  NewCops: disable
+  DisabledByDefault: true
+  SuggestExtensions: false
+  Exclude:
+    - 'db/migrate/**/*'
+    - 'test/**/*'
+    - 'doc/**/*'
+    - 'dev/**/*'
+    - 'config/**/*'
+
+Lint:
+  Enabled: true
+  SuppressedException:
+    # Empty rescues are allowed when they explain why nothing is done.
+    AllowComments: true
+
+Security:
+  Enabled: true

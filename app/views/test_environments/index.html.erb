@@ -1,0 +1,42 @@
+<h2><%= l(:label_test_environments) %></h2>
+
+<div class="box tabular">
+  <%= form_for @test_environment, :url => project_test_environments_path(@project), :method => :post, :html => { :id => 'new-test-environment' } do |form| %>
+    <%= render :partial => 'form', :locals => { :form => form } %>
+    <p><%= submit_tag l(:button_add) %></p>
+  <% end %>
+</div>
+
+<% if @environments.any? %>
+  <table class="list">
+    <thead>
+      <tr>
+        <th><%= l(:field_name) %></th>
+        <th><%= l(:field_description) %></th>
+        <th><%= l(:field_position) %></th>
+        <th><%= l(:field_test_cases) %></th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @environments.each do |environment| %>
+        <tr>
+          <td><%= link_to environment.name, edit_project_test_environment_path(@project, environment) %></td>
+          <td><%= environment.description %></td>
+          <td><%= environment.position %></td>
+          <td><%= ::TestCase.where(:test_environment_id => environment.id).count %></td>
+          <td class="buttons">
+            <%= link_to l(:button_edit), edit_project_test_environment_path(@project, environment), :class => 'icon icon-edit' %>
+            <%= link_to l(:button_delete), project_test_environment_path(@project, environment),
+                        :method => :delete, :class => 'icon icon-del',
+                        :data => { :confirm => l(:text_are_you_sure) } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>
+
+<p><%= link_to l(:button_back), project_test_cases_path(@project), :class => 'icon icon-back' %></p>

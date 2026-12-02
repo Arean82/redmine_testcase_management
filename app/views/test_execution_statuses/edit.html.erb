@@ -1,0 +1,15 @@
+<h2><%= l(:label_test_execution_status_edit) %></h2>
+
+<%= form_for @test_execution_status, :url => project_test_execution_status_path(@project, @test_execution_status), :method => :patch do |form| %>
+  <div class="box tabular">
+    <p>
+      <%= form.label :key %>
+      <code><%= @test_execution_status.key %></code>
+    </p>
+    <%= render :partial => 'form', :locals => { :form => form } %>
+  </div>
+  <p>
+    <%= submit_tag l(:button_save) %>
+    <%= link_to l(:button_cancel), project_test_execution_statuses_path(@project) %>
+  </p>
+<% end %>

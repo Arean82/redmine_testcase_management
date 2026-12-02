@@ -1,0 +1,11 @@
+<h2><%= l(:label_test_environment_edit) %></h2>
+
+<%= form_for @test_environment, :url => project_test_environment_path(@project, @test_environment), :method => :patch do |form| %>
+  <div class="box tabular">
+    <%= render :partial => 'form', :locals => { :form => form } %>
+  </div>
+  <p>
+    <%= submit_tag l(:button_save) %>
+    <%= link_to l(:button_cancel), project_test_environments_path(@project) %>
+  </p>
+<% end %>

@@ -1,0 +1,47 @@
+<h2><%= l(:label_testcase_history) %> &ndash; <%= @auditable_label %></h2>
+
+<% if @audits.empty? %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% else %>
+  <table class="list testcase-audits">
+    <thead>
+      <tr>
+        <th><%= l(:field_created_on) %></th>
+        <th><%= l(:field_user) %></th>
+        <th><%= l(:field_action) %></th>
+        <th><%= l(:label_changed_fields) %></th>
+        <th><%= l(:field_notes) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @audits.each do |audit| %>
+        <tr class="audit <%= audit.action %>">
+          <td><%= format_time(audit.created_at) %></td>
+          <td><%= audit.user&.name || l(:label_none) %></td>
+          <td><%= audit.action_label %></td>
+          <td>
+            <% changes = audit.changes_hash %>
+            <% if changes.empty? %>
+              &ndash;
+            <% else %>
+              <ul class="audit-changes" style="margin:0;padding-left:16px;">
+                <% changes.each do |attribute, values| %>
+                  <% old_value, new_value = values.is_a?(Array) ? values : [nil, values] %>
+                  <li>
+                    <strong><%= audit.attribute_label(attribute) %></strong>:
+                    <%= audit.display_value(attribute, old_value) %>
+                    &rarr;
+                    <%= audit.display_value(attribute, new_value) %>
+                  </li>
+                <% end %>
+              </ul>
+            <% end %>
+          </td>
+          <td><%= audit.notes.presence || '&ndash;'.html_safe %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>
+
+<p><%= link_to l(:button_back), @back_url, :class => 'icon icon-back' %></p>

@@ -1,0 +1,13 @@
+<h2><%= l(:label_test_suite_edit) %></h2>
+
+<%= form_for @test_suite, :url => project_test_suite_path(@project, @test_suite), :method => :patch do |form| %>
+  <% @parent_candidates = ::TestSuite.where(:project_id => @project.id).
+        where.not(:id => [@test_suite.id] + @test_suite.descendant_ids).ordered.map { |suite| [suite.to_s, suite.id] } %>
+  <div class="box tabular">
+    <%= render :partial => 'form', :locals => { :form => form } %>
+  </div>
+  <p>
+    <%= submit_tag l(:button_save) %>
+    <%= link_to l(:button_cancel), project_test_suites_path(@project) %>
+  </p>
+<% end %>

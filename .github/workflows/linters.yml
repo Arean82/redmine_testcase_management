@@ -1,0 +1,24 @@
+name: Linters
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rubocop:
+    name: RuboCop (Lint + Security)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      - name: Install RuboCop
+        run: gem install rubocop --version 1.88.2 --no-document
+
+      - name: Run RuboCop
+        run: rubocop --config .rubocop.yml 'app/**/*.rb' 'lib/**/*.rb' init.rb
