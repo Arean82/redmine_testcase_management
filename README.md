@@ -387,7 +387,7 @@ Plugin settings (*Administration -> Plugins -> Redmine Testcase Management -> Co
   PostgreSQL; MySQL/MariaDB are not supported.
 * **Test steps are plain text.** Inline images/screenshots can be attached to the test case or the
   execution, not to an individual step.
-* **Issue-page block** shows at most 50 linked executions per issue.
+* **Issue-page block** shows up to 50 linked executions per issue by default (configurable in plugin settings).
 * **Global search** delivers results through Redmine's built-in search. If another plugin replaces
   the search page (for example `redmine_full_text_search`), that plugin answers the request and
   indexes the data itself.

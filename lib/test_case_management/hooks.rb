@@ -4,6 +4,11 @@ module TestCaseManagement
   class Hooks < Redmine::Hook::ViewListener
     MAX_EXECUTIONS = 50
 
+    def max_executions
+      val = Setting.plugin_redmine_testcase_management["issue_executions_limit"].to_i
+      val.positive? ? val : MAX_EXECUTIONS
+    end
+
     def view_issues_show_description_bottom(context = {})
       # In development a code reload re-registers this listener, leaving the
       # previous copy active as well. Render at most once per request.
@@ -21,7 +26,7 @@ module TestCaseManagement
           where(:defect_issue_id => issue.id, :project_id => project.id).
           includes(:test_case, :status, :executor).
           order(:id).
-          limit(MAX_EXECUTIONS).
+          limit(max_executions).
           to_a
       return '' if executions.empty?
 

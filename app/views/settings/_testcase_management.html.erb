@@ -25,3 +25,8 @@
                  l("settings_copy_executions_on_issue_copy")) %>
    <%= check_box_tag("settings[copy_executions_on_issue_copy]", "1",
                      settings["copy_executions_on_issue_copy"].to_s == "1") %></p>
+<p><%= label_tag("settings[issue_executions_limit]",
+                 "Issue-page linked executions limit") %>
+   <%= number_field_tag("settings[issue_executions_limit]",
+                        settings["issue_executions_limit"].presence || 50,
+                        { min: 1, step: 1 }) %></p>
