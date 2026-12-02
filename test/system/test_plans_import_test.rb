@@ -32,19 +32,19 @@ class TestPlansImportTest < ApplicationSystemTestCase
       attach_file "file", File.join(plugin_dir, "test/fixtures/files/test_plans.csv")
       click_on "Next »"
 
-      select "Comma", :from => "Field separator"
-      select "Double quote", :from => "Field wrapper"
-      select "UTF-8", :from => "Encoding"
+      map_column("Field separator", "Comma")
+      map_column("Field wrapper", "Double quote")
+      map_column("Encoding", "UTF-8")
       click_on "Next »"
 
-      select "eCookbook Subproject 1", :from => "Project"
-      select "Test Plan", :from => "Test Plan"
-      select "Status", :from => "Status"
-      select "User", :from => "User"
-      select "Estimated Bugs", :from => "Estimated Bugs"
-      select "Begin Date", :from => "Begin Date"
-      select "End Date", :from => "End Date"
-      select "Test Cases", :from => "Test Cases"
+      map_column("Project", "eCookbook Subproject 1")
+      map_column("Test Plan", "Test Plan")
+      map_column("Status", "Status")
+      map_column("User", "User")
+      map_column("Estimated Bugs", "Estimated Bugs")
+      map_column("Begin Date", "Begin Date")
+      map_column("End Date", "End Date")
+      map_column("Test Cases", "Test Cases")
 
       assert_difference "TestPlan.count", 3 do
         click_button "Import"
@@ -99,6 +99,13 @@ class TestPlansImportTest < ApplicationSystemTestCase
   end
 
   private
+
+  # Redmine auto-maps columns whose header matches a known field, and the
+  # mapping page only renders selects for the remaining columns. Select the
+  # value when the select is present, otherwise rely on the auto mapping.
+  def map_column(label, value)
+    select value, :from => label if page.has_select?(label, :visible => :all)
+  end
 
   def login_with(login_name, password="password")
     visit "/login"

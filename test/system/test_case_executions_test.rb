@@ -46,13 +46,13 @@ class TestCaseExecutionsTest < ApplicationSystemTestCase
 
     click_on I18n.t(:label_test_case_execution_new)
 
-    select I18n.t(:label_succeed), from: 'test_case_execution[result]'
-    select @user.name, from: 'test_case_execution[user]'
+    select I18n.t(:field_status_passed), from: 'test_case_execution[status_id]'
+    select @user.name, from: 'test_case_execution[executor_id]'
     assert_selector "#scenario", text: @test_case.scenario
     assert_selector "#expected", text: @test_case.expected
     fill_in 'test_case_execution[execution_date]', with: "2022-03-03"
     fill_in 'test_case_execution[comment]', with: "comment"
-    fill_in 'test_case_execution[issue_id]', with: "1"
+    fill_in 'test_case_execution[defect_issue_id]', with: "1"
 
     click_button I18n.t(:button_create)
     path = "/projects/#{@project.identifier}/test_plans/#{@test_plan.id}"
@@ -105,8 +105,8 @@ EOS
     assert_selector "h2", text: "#{I18n.t(:label_test_case_executions)} \##{@test_case_execution.id}"
     assert_selector "h3", text: @test_case_execution.id
 
-    assert_selector "#result", text: I18n.t(:label_succeed)
-    assert_selector "#user", text: @test_case_execution.user.name
+    assert_selector "#status", text: I18n.t(:field_status_passed)
+    assert_selector "#executor", text: @test_case_execution.executor.name
     assert_selector "#execution_date", text: yyyymmdd_date(@test_case_execution.execution_date)
     assert_selector "#comment", text: @test_case_execution.comment
     assert_selector "#scenario", text: @test_case.scenario
@@ -122,11 +122,11 @@ EOS
     path = "/projects/#{@project.identifier}/test_plans/#{@test_plan.id}/test_cases/#{@test_case.id}/test_case_executions/#{@test_case_execution.id}/edit"
     visit path
 
-    select I18n.t(:label_succeed), from: 'test_case_execution[result]'
-    select @user.name, from: 'test_case_execution[user]'
+    select I18n.t(:field_status_passed), from: 'test_case_execution[status_id]'
+    select @user.name, from: 'test_case_execution[executor_id]'
     fill_in 'test_case_execution[execution_date]', with: "2022-03-03"
     fill_in 'test_case_execution[comment]', with: "comment"
-    fill_in 'test_case_execution[issue_id]', with: "1"
+    fill_in 'test_case_execution[defect_issue_id]', with: "1"
 
     click_button I18n.t(:button_update)
     path = "/projects/#{@project.identifier}/test_plans/#{@test_plan.id}/test_cases/#{@test_case.id}"
@@ -154,11 +154,11 @@ EOS
     path = "/projects/#{@project.identifier}/test_plans/#{@test_plan.id}/test_cases/#{@test_case.id}/test_case_executions/#{@test_case_execution.id}/edit"
     visit path
 
-    fill_in 'test_case_execution[issue_id]', with: "subproject"
+    fill_in 'test_case_execution[defect_issue_id]', with: "subproject"
     assert_selector "ul#ui-id-1 li", count: 1, text: "Bug ##{issues(:issues_013).id}: #{issues(:issues_013).subject}"
     assert_selector "ul#ui-id-1 li", count: 1, text: "Bug ##{issues(:issues_005).id}: #{issues(:issues_005).subject}"
     page.execute_script "$('ul.ui-autocomplete li:first-child').trigger('mouseenter').click()"
-    assert_equal issues(:issues_013).id.to_s, page.evaluate_script("$('#issue_id').val()")
+    assert_equal issues(:issues_013).id.to_s, page.evaluate_script("$('#defect_issue_id').val()")
     assert_equal path, current_path
   end
 
@@ -176,7 +176,8 @@ EOS
     select "Comment", :from => "Add filter"
     fill_in 'v[comment][]', with: "Comment 3"
     click_on I18n.t(:button_save)
-    assert_current_path project_test_cases_path(@project)
+    # Saving a query keeps the filters by redirecting to the same list with its id.
+    assert_current_path project_test_case_executions_path(@project) + "?query_id=#{TestCaseExecutionQuery.last.id}"
 
     visit path
 

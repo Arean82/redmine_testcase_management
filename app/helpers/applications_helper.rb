@@ -139,9 +139,23 @@ module ApplicationsHelper
     true
   end
 
+  # Assign/unassign routes carry the plan id in :id (member route), so the
+  # generic find_test_plan_id (which expects :test_plan_id) cannot be used.
+  def find_assignment_plan
+    @test_plan_given = true
+    @test_plan = TestPlan.find_by(:id => params[:test_plan_id].presence || params[:id])
+    unless @test_plan && @test_plan.project_id == @project&.id
+      flash.now[:error] = l(:error_test_plan_not_found)
+      render 'forbidden', :status => 404
+      return false
+    end
+    true
+  end
+
   def find_test_cases
-    # Used via context menu
-    @test_cases = TestCase.where(id: params[:id] || params[:ids])
+    # Used via context menu (ids) and by the assign/unassign routes
+    # (test_case_id for a single relation).
+    @test_cases = TestCase.where(:id => params[:test_case_id].presence || params[:ids])
     raise ActiveRecord::RecordNotFound if @test_cases.empty?
   rescue ActiveRecord::RecordNotFound
     render_404

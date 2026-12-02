@@ -28,13 +28,13 @@ class TestCaseExecutionsImportTest < ApplicationSystemTestCase
       navigate_to_mapping
 
       select @project.name, :from => "Project"
-      select "Test Plan", :from => "Test Plan"
-      select "Test Case", :from => "Test Case"
-      select "User", :from => "User"
-      select "Result", :from => "Result"
-      select "Execution Date", :from => "Execution Date"
-      select "Comment", :from => "Comment"
-      select "Issue", :from => "Issue"
+      map_column("Test Plan", "Test Plan")
+      map_column("Test Case", "Test Case")
+      map_column("User", "User")
+      map_column("Result", "Result")
+      map_column("Execution Date", "Execution Date")
+      map_column("Comment", "Comment")
+      map_column("Issue", "Issue")
 
       assert_difference "TestCaseExecution.count", 3 do
         click_button "Import"
@@ -53,13 +53,13 @@ class TestCaseExecutionsImportTest < ApplicationSystemTestCase
       navigate_to_mapping
 
       select @project.name, :from => "Project"
-      select "Test Plan", :from => "Test Plan"
-      select "Test Case", :from => "Test Case"
-      select "User", :from => "User"
-      select "Result", :from => "Result"
-      select "Execution Date", :from => "Execution Date"
-      select "Comment", :from => "Comment"
-      select "Issue", :from => "Issue"
+      map_column("Test Plan", "Test Plan")
+      map_column("Test Case", "Test Case")
+      map_column("User", "User")
+      map_column("Result", "Result")
+      map_column("Execution Date", "Execution Date")
+      map_column("Comment", "Comment")
+      map_column("Issue", "Issue")
 
       assert_difference "TestCaseExecution.count", 3 do
         click_button "Import"
@@ -78,12 +78,12 @@ class TestCaseExecutionsImportTest < ApplicationSystemTestCase
       navigate_to_mapping
 
       select @project.name, :from => "Project"
-      select "Test Plan", :from => "Test Plan"
-      select "Test Case", :from => "Test Case"
-      select "User", :from => "User"
-      select "Result", :from => "Result"
-      select "Execution Date", :from => "Execution Date"
-      select "Comment", :from => "Comment"
+      map_column("Test Plan", "Test Plan")
+      map_column("Test Case", "Test Case")
+      map_column("User", "User")
+      map_column("Result", "Result")
+      map_column("Execution Date", "Execution Date")
+      map_column("Comment", "Comment")
 
       assert_difference "TestCaseExecution.count", 3 do
         click_button "Import"
@@ -100,13 +100,13 @@ class TestCaseExecutionsImportTest < ApplicationSystemTestCase
       navigate_to_mapping
 
       select @project.name, :from => "Project"
-      select "Test Plan", :from => "Test Plan"
-      select "Test Case", :from => "Test Case"
-      select "User", :from => "User"
-      select "Result", :from => "Result"
-      select "Execution Date", :from => "Execution Date"
-      select "Comment", :from => "Comment"
-      select "Issue", :from => "Issue"
+      map_column("Test Plan", "Test Plan")
+      map_column("Test Case", "Test Case")
+      map_column("User", "User")
+      map_column("Result", "Result")
+      map_column("Execution Date", "Execution Date")
+      map_column("Comment", "Comment")
+      map_column("Issue", "Issue")
 
       assert_difference "TestCaseExecution.count", 0 do
         click_button "Import"
@@ -125,12 +125,12 @@ class TestCaseExecutionsImportTest < ApplicationSystemTestCase
       navigate_to_mapping
 
       select @project.name, :from => "Project"
-      select "-- Please select --", :from => "Test Plan"
-      select "Test Case", :from => "Test Case"
-      select "User", :from => "User"
-      select "Result", :from => "Result"
-      select "Execution Date", :from => "Execution Date"
-      select "Comment", :from => "Comment"
+      map_column("Test Plan", "-- Please select --")
+      map_column("Test Case", "Test Case")
+      map_column("User", "User")
+      map_column("Result", "Result")
+      map_column("Execution Date", "Execution Date")
+      map_column("Comment", "Comment")
 
       assert_difference "TestCaseExecution.count", 0 do
         click_button "Import"
@@ -149,12 +149,12 @@ class TestCaseExecutionsImportTest < ApplicationSystemTestCase
       navigate_to_mapping
 
       select @project.name, :from => "Project"
-      select "Test Plan", :from => "Test Plan"
-      select "-- Please select --", :from => "Test Case"
-      select "User", :from => "User"
-      select "Result", :from => "Result"
-      select "Execution Date", :from => "Execution Date"
-      select "Comment", :from => "Comment"
+      map_column("Test Plan", "Test Plan")
+      map_column("Test Case", "-- Please select --")
+      map_column("User", "User")
+      map_column("Result", "Result")
+      map_column("Execution Date", "Execution Date")
+      map_column("Comment", "Comment")
 
       assert_difference "TestCaseExecution.count", 0 do
         click_button "Import"
@@ -209,6 +209,13 @@ class TestCaseExecutionsImportTest < ApplicationSystemTestCase
 
   private
 
+  # Redmine auto-maps columns whose header matches a known field, and the
+  # mapping page only renders selects for the remaining columns. Select the
+  # value when the select is present, otherwise rely on the auto mapping.
+  def map_column(label, value)
+    select value, :from => label if page.has_select?(label, :visible => :all)
+  end
+
   def navigate_to_mapping
     visit project_test_case_executions_path(@project)
     find("div.contextual>span.drdn").click
@@ -218,9 +225,9 @@ class TestCaseExecutionsImportTest < ApplicationSystemTestCase
     attach_file "file", File.join(plugin_dir, "test/fixtures/files/test_case_executions.csv")
     click_on "Next »"
 
-    select "Comma", :from => "Field separator"
-    select "Double quote", :from => "Field wrapper"
-    select "UTF-8", :from => "Encoding"
+    map_column("Field separator", "Comma")
+    map_column("Field wrapper", "Double quote")
+    map_column("Encoding", "UTF-8")
     click_on "Next »"
   end
 

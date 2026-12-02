@@ -104,7 +104,7 @@ class TestCasesController < ApplicationController
         @test_case.test_case_steps_attributes = steps
       end
       if @test_plan
-        @test_case.test_plan_cases.build(test_plan: @test_plan)
+        @test_case.test_plan_cases.build(:test_plan => @test_plan, :test_case => @test_case)
       end
       if params[:attachments].present?
         @test_case.save_attachments params[:attachments].to_unsafe_h
@@ -237,11 +237,11 @@ class TestCasesController < ApplicationController
              "LIKE"
            end
     begin
+      scope = TestCase.visible.where(:project_id => @project.id)
       if test_plan_id.present?
-        test_cases = TestCase.visible.where.not(id: TestPlan.find(test_plan_id).test_cases.select(:id))
-                       .where("projects.identifier = ? AND test_cases.name #{like} ?",
-                              @project.identifier, "%#{q}%").order(id: :desc).limit(10).to_a
+        scope = scope.where.not(:id => TestPlan.find(test_plan_id).test_cases.select(:id))
       end
+      test_cases = scope.where("test_cases.name #{like} ?", "%#{q}%").order(:id => :desc).limit(10).to_a
       render :json => format_test_cases_json(test_cases)
     rescue StandardError => e
       log_testcase_error(e)

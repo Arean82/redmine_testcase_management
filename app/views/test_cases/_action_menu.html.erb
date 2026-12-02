@@ -3,10 +3,10 @@
     <%= link_to l(:button_list),
                 project_test_plan_path(id: @test_plan.id),
                 class: 'icon icon-list' %>
-    <%= link_to l(:button_print), print_project_test_plan_test_case_path,
+    <%= link_to l(:button_print), print_project_test_case_path,
                 :class => 'icon icon-print' %>
     <%= link_to l(:label_testcase_history),
-                test_case_history_path(:project_id => @project, :id => @test_case.id),
+                project_test_case_history_path(:project_id => @project, :id => @test_case.id),
                 :class => 'icon icon-time' %>
     <%= link_to l(:button_edit), edit_project_test_plan_test_case_path,
                 :onclick => 'showAndScrollTo("update", "issue_notes"); return false;',
@@ -21,7 +21,7 @@
     <%= link_to l(:button_print), print_project_test_case_path,
                 :class => 'icon icon-print' %>
     <%= link_to l(:label_testcase_history),
-                test_case_history_path(:project_id => @project, :id => @test_case.id),
+                project_test_case_history_path(:project_id => @project, :id => @test_case.id),
                 :class => 'icon icon-time' %>
     <%= link_to l(:button_edit), edit_project_test_case_path,
                 :onclick => 'showAndScrollTo("update", "issue_notes"); return false;',

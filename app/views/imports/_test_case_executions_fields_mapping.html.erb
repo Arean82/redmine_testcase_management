@@ -14,12 +14,28 @@
 </p>
 <p>
   <label for="import_mapping_status"><%= l(:field_status) %></label>
-  <%= mapping_select_tag @import, 'status', :required => true %>
+  <%= mapping_select_tag @import, 'status' %>
   <span class="icon icon-help"><%= l(:notice_import_tce_status) %></span>
+</p>
+<p>
+  <label for="import_mapping_result"><%= l(:field_result) %></label>
+  <%= mapping_select_tag @import, 'result' %>
 </p>
 <p>
   <label for="import_mapping_executor"><%= l(:field_executor) %></label>
   <%= mapping_select_tag @import, 'executor' %>
+</p>
+<p>
+  <label for="import_mapping_user"><%= l(:field_user) %></label>
+  <%= mapping_select_tag @import, 'user' %>
+</p>
+<p>
+  <label for="import_mapping_defect_issue"><%= l(:field_defect_issue) %></label>
+  <%= mapping_select_tag @import, 'defect_issue' %>
+</p>
+<p>
+  <label for="import_mapping_issue"><%= l(:field_issue) %></label>
+  <%= mapping_select_tag @import, 'issue' %>
 </p>
 <p>
   <label for="import_mapping_automation_source"><%= l(:field_automation_source) %></label>
@@ -36,4 +52,11 @@
 <p>
   <label for="import_mapping_execution_date"><%= l(:field_execution_date) %></label>
   <%= mapping_select_tag @import, 'execution_date' %>
+</p><p>
+  <label for="import_mapping_build_url"><%= l(:field_build_url) %></label>
+  <%= mapping_select_tag @import, 'build_url' %>
+</p>
+<p>
+  <label for="import_mapping_duration_seconds"><%= l(:field_duration_seconds) %></label>
+  <%= mapping_select_tag @import, 'duration_seconds' %>
 </p>

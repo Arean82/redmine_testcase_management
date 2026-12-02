@@ -19,6 +19,10 @@
   <%= mapping_select_tag @import, 'plan_state' %>
 </p>
 <p>
+  <label for="import_mapping_source_plan"><%= l(:field_source_plan) %></label>
+  <%= mapping_select_tag @import, 'source_plan' %>
+</p>
+<p>
   <label for="import_mapping_estimated_bug"><%= l(:field_estimated_bug) %></label>
   <%= mapping_select_tag @import, 'estimated_bug' %>
 </p>

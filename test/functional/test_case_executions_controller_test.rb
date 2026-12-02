@@ -933,7 +933,9 @@ class TestCaseExecutionsControllerTest < ActionController::TestCase
       end
       assert_equal I18n.t(:notice_successful_update), flash[:notice]
       # When a test plan is given, update redirects back to the plan dashboard.
-      assert_redirected_to project_test_plan_path(test_plan_id: @test_plan.id, id: @test_plan.id)
+      assert_redirected_to project_test_plan_test_case_path(:project_id => @test_plan.project.identifier,
+                                                           :test_plan_id => @test_plan.id,
+                                                           :id => @test_case.id)
     end
 
     def test_unassign_issue
@@ -952,7 +954,9 @@ class TestCaseExecutionsControllerTest < ActionController::TestCase
       assert_equal I18n.t(:notice_successful_update), flash[:notice]
       @test_case_execution.reload
       assert_nil @test_case_execution.issue
-      assert_redirected_to project_test_plan_path(test_plan_id: @test_plan.id, id: @test_plan.id)
+      assert_redirected_to project_test_plan_test_case_path(:project_id => @test_plan.project.identifier,
+                                                           :test_plan_id => @test_plan.id,
+                                                           :id => @test_case.id)
     end
 
     def test_update_with_nonexistent_project
@@ -1445,7 +1449,9 @@ class TestCaseExecutionsControllerTest < ActionController::TestCase
           }
       assert_response :redirect
       assert_equal I18n.t(:notice_successful_update), flash[:notice]
-      assert_redirected_to project_test_plan_path(test_plan_id: @test_plan.id, id: @test_plan.id)
+      assert_redirected_to project_test_plan_test_case_path(:project_id => @test_plan.project.identifier,
+                                                           :test_plan_id => @test_plan.id,
+                                                           :id => @test_case.id)
     end
 
     def test_destroy

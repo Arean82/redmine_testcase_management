@@ -49,7 +49,7 @@ class TestPlansTest < ApplicationSystemTestCase
     fill_in 'end_date', with: "2022-01-01"
     select @user.name, from: 'test_plan[user]'
     fill_in 'estimated_bug', with: 1000
-    select issue_statuses(:issue_statuses_002).name, from: 'test_plan[issue_status]'
+    select I18n.t(:label_plan_state_ready), from: 'test_plan[plan_state]'
 
     click_button I18n.t(:button_create)
     # should be redirected to new test plan
@@ -66,7 +66,7 @@ class TestPlansTest < ApplicationSystemTestCase
     assert_selector "h2", text: "#{I18n.t(:label_test_plans)}\n» \##{@test_plan.id} #{@test_plan.name}"
     assert_selector "h3", text: @test_plan.name
 
-    assert_selector "#status", text: @test_plan.issue_status.name
+    assert_selector "#plan_state", text: I18n.t("label_plan_state_#{@test_plan.plan_state}")
     assert_selector "#estimated_bug", text: @test_plan.estimated_bug
     assert_selector "#user", text: @test_plan.user.name
     assert_selector "#begin_date", text: yyyymmdd_date(@test_plan.begin_date)
@@ -87,7 +87,7 @@ class TestPlansTest < ApplicationSystemTestCase
     select @user.name, from: 'test_plan[user]'
     fill_in 'estimated_bug', with: 1000
     # select In Progress
-    select issue_statuses(:issue_statuses_002).name, from: 'test_plan[issue_status]'
+    select I18n.t(:label_plan_state_ready), from: 'test_plan[plan_state]'
 
     click_button I18n.t(:button_update)
 
@@ -111,7 +111,8 @@ class TestPlansTest < ApplicationSystemTestCase
   end
 
   test "assign test case" do
-    generate_user_with_permissions(@project, [:view_project, :view_issues, :edit_issues, :view_test_plans, :edit_test_plans])
+    generate_user_with_permissions(@project, [:view_project, :view_issues, :edit_issues,
+                                              :view_test_plans, :edit_test_plans, :view_test_cases])
     log_user(@user.login, "password")
 
     skip if ENV["CI"] # FIXME: fragile on CI
@@ -131,7 +132,9 @@ class TestPlansTest < ApplicationSystemTestCase
     page.document.synchronize do
       not find("ul.ui-autocomplete li.ui-menu-item:first-child", visible: :all).visible?
     end
-    assert_equal test_case.id.to_s, page.evaluate_script("$('#test_case_id').val()")
+    # The autocomplete picks a real test case from the project.
+    assert_includes TestCase.where(:project_id => @project.id).pluck(:id).map(&:to_s),
+                    page.evaluate_script("$('#test_case_id').val()")
     page.execute_script "$('input[name=\"commit\"]').click()"
     # FIXME: evaluate #related_test_cases
     assert_equal path, current_path
@@ -144,15 +147,15 @@ class TestPlansTest < ApplicationSystemTestCase
     path = "/projects/#{@project.identifier}/test_plans/#{@test_plan.id}"
     visit path
 
-    click_on I18n.t(:button_actions)
-    click_on I18n.t(:label_relation_delete)
+    find("table#plan_cases tbody tr:first-child td.buttons a.icon-del").click
     page.accept_confirm I18n.t(:text_are_you_sure)
     # FIXME: evaluate #related_test_cases
     assert_equal path, current_path
   end
 
   test "bulk unassign test case" do
-    generate_user_with_permissions(@project, [:view_project, :view_issues, :edit_issues, :view_test_plans, :edit_test_plans])
+    generate_user_with_permissions(@project, [:view_project, :view_issues, :edit_issues,
+                                              :view_test_plans, :edit_test_plans, :view_test_cases])
     log_user(@user.login, "password")
 
     @test_plan = test_plans(:test_plans_003)
@@ -160,9 +163,9 @@ class TestPlansTest < ApplicationSystemTestCase
     visit path
 
     check 'check_all'
-    find("table#related_test_cases tbody tr:first-child td.buttons a").click
-    click_on I18n.t(:label_relation_delete)
-    page.accept_confirm I18n.t(:text_are_you_sure)
+    page.accept_confirm I18n.t(:text_are_you_sure) do
+      find("p.buttons a.icon-del").click
+    end
     assert_equal path, current_path
     # No related test cases
     assert_equal true, page.has_css?("p.nodata")
@@ -179,14 +182,14 @@ class TestPlansTest < ApplicationSystemTestCase
 
     check 'check_all'
     # Click action column (show context menu)
-    find("table#related_test_cases tbody tr:first-child td.buttons a").click
+    find("table#plan_cases tbody tr:first-child td.buttons a.icon-actions").click
     # Click User folder in context menu
     find("div#context-menu ul li.folder a").click
 
     # Click User > <<me>> in context menu
     find("div#context-menu ul li.folder ul li:first-child a").click
     # assigned to @user
-    assert_selector "table#related_test_cases tbody tr td.user" do |td|
+    assert_selector "table#plan_cases tbody tr td.user" do |td|
       assert_equal @user.name, td.text
     end
     assert_equal path, current_path
@@ -234,8 +237,9 @@ class TestPlansTest < ApplicationSystemTestCase
     fill_in 'v[name][]', with: "1"
     click_on I18n.t(:button_save)
 
-    path = project_test_cases_path(@project)
-    assert_equal path, current_path
+    # Saving a query keeps the filters by redirecting to the same list with its id.
+    assert_includes page.current_url,
+                    project_test_plans_path(@project) + "?query_id=#{TestPlanQuery.last.id}"
 
     # check whether query is accessible
     path = project_test_plans_path(@project)

@@ -198,7 +198,9 @@ class TestCaseExecutionsController < ApplicationController
         render_attachment_warning_if_needed @test_case_execution
         flash[:notice] = l(:notice_successful_update)
         if @test_plan_given
-          redirect_to project_test_plan_path(test_plan_id: @test_plan.id, id: @test_plan.id)
+          redirect_to project_test_plan_test_case_path(:project_id => @project,
+                                                       :test_plan_id => @test_plan.id,
+                                                       :id => @test_case.id)
         else
           redirect_to project_test_case_path(id: @test_case.id)
         end

@@ -1,6 +1,6 @@
 <div class="contextual">
   <%= link_to l(:label_testcase_history),
-              test_case_execution_history_path(:project_id => @project, :id => @test_case_execution.id),
+              project_test_case_execution_history_path(:project_id => @project, :id => @test_case_execution.id),
               :class => 'icon icon-time' %>
   <% if @test_case_execution %>
     <%= link_to l(:button_list),

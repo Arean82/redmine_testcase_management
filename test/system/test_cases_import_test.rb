@@ -31,17 +31,17 @@ class TestCasesImportTest < ApplicationSystemTestCase
     attach_file "file", File.join(plugin_dir, "test/fixtures/files/test_cases.csv")
     click_on "Next »"
 
-    select "Comma", :from => "Field separator"
-    select "Double quote", :from => "Field wrapper"
-    select "UTF-8", :from => "Encoding"
+    map_column("Field separator", "Comma")
+    map_column("Field wrapper", "Double quote")
+    map_column("Encoding", "UTF-8")
     click_on "Next »"
 
-    select "eCookbook Subproject 1", :from => "Project"
-    select "Test Case", :from => "Test Case"
-    select "Environment", :from => "Environment"
-    select "User", :from => "User"
-    select "Scenario", :from => "Scenario"
-    select "Expected", :from => "Expected"
+    map_column("Project", "eCookbook Subproject 1")
+    map_column("Test Case", "Test Case")
+    map_column("Environment", "Environment")
+    map_column("User", "User")
+    map_column("Scenario", "Scenario")
+    map_column("Expected", "Expected")
 
     assert_difference "TestCase.count", 3 do
       click_button "Import"
@@ -97,6 +97,13 @@ class TestCasesImportTest < ApplicationSystemTestCase
   end
 
   private
+
+  # Redmine auto-maps columns whose header matches a known field, and the
+  # mapping page only renders selects for the remaining columns. Select the
+  # value when the select is present, otherwise rely on the auto mapping.
+  def map_column(label, value)
+    select value, :from => label if page.has_select?(label, :visible => :all)
+  end
 
   def login_with(login_name, password="password")
     visit "/login"

@@ -25,13 +25,13 @@ Rails.application.routes.draw do |map|
     get 'test_cases/statistics', to: 'test_cases#statistics', as: 'test_case_statistics'
 
     match 'test_cases/context_menu', :to => 'test_cases#list_context_menu', :as => :test_case_list_context_menu, :via => [:get, :post]
-    # JSON API for test cases (TestCasesApiController). Declared before the
-    # HTML resources so that .json requests are routed here.
-    get    'test_cases',     :to => 'test_cases_api#index',   :constraints => { :format => 'json' }
-    post   'test_cases',     :to => 'test_cases_api#create',  :constraints => { :format => 'json' }
-    get    'test_cases/:id', :to => 'test_cases_api#show',    :constraints => { :format => 'json' }
-    match  'test_cases/:id', :to => 'test_cases_api#update',  :via => [:put, :patch], :constraints => { :format => 'json' }
-    delete 'test_cases/:id', :to => 'test_cases_api#destroy', :constraints => { :format => 'json' }
+    # JSON API for test_cases (test_cases_api). The format is part of the path so that
+    # HTML requests keep going to the regular controllers.
+    get    'test_cases.:format',     :to => 'test_cases_api#index',   :constraints => { :format => 'json' }
+    post   'test_cases.:format',     :to => 'test_cases_api#create',  :constraints => { :format => 'json' }
+    get    'test_cases/:id.:format', :to => 'test_cases_api#show',    :constraints => { :format => 'json' }
+    match  'test_cases/:id.:format', :to => 'test_cases_api#update',  :via => [:put, :patch], :constraints => { :format => 'json' }
+    delete 'test_cases/:id.:format', :to => 'test_cases_api#destroy', :constraints => { :format => 'json' }
 
     resources :test_cases do
       resources :test_case_executions
@@ -47,12 +47,13 @@ Rails.application.routes.draw do |map|
     end
 
     match 'test_plans/context_menu', :to => 'test_plans#list_context_menu', :as => :test_plan_list_context_menu, :via => [:get, :post]
-    # JSON API for test plans (TestPlansApiController).
-    get    'test_plans',     :to => 'test_plans_api#index',   :constraints => { :format => 'json' }
-    post   'test_plans',     :to => 'test_plans_api#create',  :constraints => { :format => 'json' }
-    get    'test_plans/:id', :to => 'test_plans_api#show',    :constraints => { :format => 'json' }
-    match  'test_plans/:id', :to => 'test_plans_api#update',  :via => [:put, :patch], :constraints => { :format => 'json' }
-    delete 'test_plans/:id', :to => 'test_plans_api#destroy', :constraints => { :format => 'json' }
+    # JSON API for test_plans (test_plans_api). The format is part of the path so that
+    # HTML requests keep going to the regular controllers.
+    get    'test_plans.:format',     :to => 'test_plans_api#index',   :constraints => { :format => 'json' }
+    post   'test_plans.:format',     :to => 'test_plans_api#create',  :constraints => { :format => 'json' }
+    get    'test_plans/:id.:format', :to => 'test_plans_api#show',    :constraints => { :format => 'json' }
+    match  'test_plans/:id.:format', :to => 'test_plans_api#update',  :via => [:put, :patch], :constraints => { :format => 'json' }
+    delete 'test_plans/:id.:format', :to => 'test_plans_api#destroy', :constraints => { :format => 'json' }
 
     resources :test_plans do
       resources :test_cases do
@@ -64,14 +65,15 @@ Rails.application.routes.draw do |map|
       member do
         get 'print'
         post 'assign_test_case', to: 'test_plans#assign_test_case'
-        delete 'assign_test_case/:id', to: 'test_plans#unassign_test_case'
+        delete 'assign_test_case/:test_case_id', to: 'test_plans#unassign_test_case'
         delete 'assign_test_case', to: 'test_plans#unassign_test_case'
         post 'reorder', to: 'test_plans#reorder'
         post 'copy', to: 'test_plans#copy'
       end
 
       # Quick per-case status update from the plan dashboard.
-      post 'test_plan_cases/:test_plan_case_id/status', to: 'test_case_executions#update_status'
+      post 'test_plan_cases/:test_plan_case_id/status', to: 'test_case_executions#update_status',
+           as: :update_plan_case_status
 
       match 'context_menu', :to => 'test_plans#show_context_menu', :as => :show_context_menu, :via => [:get, :post]
       collection do
@@ -87,12 +89,13 @@ Rails.application.routes.draw do |map|
     # JUnit XML ingestion (TestCaseExecutionsApiController#ingest).
     post 'test_case_executions/ingest', :to => 'test_case_executions_api#ingest'
 
-    # JSON API for test case executions (TestCaseExecutionsApiController).
-    get    'test_case_executions',     :to => 'test_case_executions_api#index',   :constraints => { :format => 'json' }
-    post   'test_case_executions',     :to => 'test_case_executions_api#create',  :constraints => { :format => 'json' }
-    get    'test_case_executions/:id', :to => 'test_case_executions_api#show',    :constraints => { :format => 'json' }
-    match  'test_case_executions/:id', :to => 'test_case_executions_api#update',  :via => [:put, :patch], :constraints => { :format => 'json' }
-    delete 'test_case_executions/:id', :to => 'test_case_executions_api#destroy', :constraints => { :format => 'json' }
+    # JSON API for test_case_executions (test_case_executions_api). The format is part of the path so that
+    # HTML requests keep going to the regular controllers.
+    get    'test_case_executions.:format',     :to => 'test_case_executions_api#index',   :constraints => { :format => 'json' }
+    post   'test_case_executions.:format',     :to => 'test_case_executions_api#create',  :constraints => { :format => 'json' }
+    get    'test_case_executions/:id.:format', :to => 'test_case_executions_api#show',    :constraints => { :format => 'json' }
+    match  'test_case_executions/:id.:format', :to => 'test_case_executions_api#update',  :via => [:put, :patch], :constraints => { :format => 'json' }
+    delete 'test_case_executions/:id.:format', :to => 'test_case_executions_api#destroy', :constraints => { :format => 'json' }
 
     match 'test_case_executions/context_menu', :to => 'test_case_executions#list_context_menu', :as => :test_case_execution_list_context_menu, :via => [:get, :post]
     resources :test_case_executions do

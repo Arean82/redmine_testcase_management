@@ -8,7 +8,7 @@ class TestCase < ApplicationRecord
   belongs_to :user
   belongs_to :project
   has_many :test_case_steps, -> { order(:position) }, dependent: :destroy, inverse_of: :test_case
-  has_many :test_plan_cases, dependent: :destroy
+  has_many :test_plan_cases, dependent: :destroy, inverse_of: :test_case
   has_many :test_plans, through: :test_plan_cases
   has_many :test_case_executions, dependent: :destroy
   belongs_to :test_environment, optional: true
@@ -49,7 +49,13 @@ class TestCase < ApplicationRecord
     self.case_state = 'draft' if case_state.blank? && new_record?
   end
 
-  accepts_nested_attributes_for :test_case_steps, allow_destroy: true
+  # The form always renders one blank step row; ignore it instead of failing
+  # validation on an empty action/expected result. position is never blank, so
+  # the check is done on the two required text fields.
+  accepts_nested_attributes_for :test_case_steps, :allow_destroy => true,
+                                :reject_if => lambda { |attributes|
+                                  attributes['action'].blank? && attributes['expected_result'].blank?
+                                }
 
   # test_cases.environment stays a plain string (queries, CSV/API compatibility)
   # and mirrors the referenced catalogue record.

@@ -993,10 +993,10 @@ class TestCasesControllerTest < ActionController::TestCase
         end
 
         def test_missing_test_plan
+          # Without a plan filter the project's cases are searched.
           get :auto_complete, params: @params.merge({term: "TEST"})
           assert_response :success
-          assert_equal [],
-                       JSON.parse(@response.body)
+          assert_not_equal [], JSON.parse(@response.body)
         end
 
         def test_nonexistent_test_plan

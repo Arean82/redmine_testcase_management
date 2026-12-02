@@ -5,7 +5,7 @@ class TestPlansController < ApplicationController
 
   before_action :find_project_id
   before_action :find_test_plan, :only => [:show, :edit, :update, :destroy, :print]
-  before_action :find_test_plan_id, :only => [:assign_test_case, :unassign_test_case]
+  before_action :find_assignment_plan, :only => [:assign_test_case, :unassign_test_case]
   before_action :find_test_cases, :only => [:show_context_menu, :unassign_test_case]
   before_action :authorize_with_issues_permission
   before_action :find_test_plans, :only => [:list_context_menu, :bulk_edit, :bulk_update, :bulk_delete]
@@ -239,7 +239,7 @@ class TestPlansController < ApplicationController
     end
   end
 
-  # DELETE /projects/:project_id/test_plans/:test_plan_id/assign_test_case/:id
+  # DELETE /projects/:project_id/test_plans/:test_plan_id/assign_test_case/:test_case_id
   # DELETE /projects/:project_id/test_plans/:test_plan_id/assign_test_case/?ids[]=ID1&ids[]=ID2 ...
   def unassign_test_case
     begin

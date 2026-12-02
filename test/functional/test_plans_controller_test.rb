@@ -429,13 +429,14 @@ class TestPlansControllerTest < ActionController::TestCase
 
     def test_unassign_test_case
       # @test_plan (test_plans_002) already links @test_case (test_cases_001)
-      # via plan_case_001. The nested route takes the test_case id as the URL
-      # +id+ segment, which find_test_cases also uses to select the cases.
+      # via plan_case_001. The nested route carries the test case id in its own
+      # +test_case_id+ segment, so the plan id stays unambiguous.
       assert_difference("TestPlanCase.count", -1) do
         delete :unassign_test_case, params: {
                  project_id: @project.identifier,
+                 id: @test_plan.id,
                  test_plan_id: @test_plan.id,
-                 id: @test_case.id
+                 test_case_id: @test_case.id
                }
         assert_redirected_to project_test_plan_path(:id => @test_plan.id)
       end
@@ -1253,8 +1254,9 @@ class TestPlansControllerTest < ActionController::TestCase
       assert_no_difference("TestPlanCase.count", -1) do
         delete :unassign_test_case, params: {
                  project_id: @project.identifier,
+                 id: @test_plan.id,
                  test_plan_id: @test_plan.id,
-                 id: @test_case.id,
+                 test_case_id: @test_case.id,
                }
       end
       assert_response :forbidden

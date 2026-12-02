@@ -89,24 +89,35 @@
   <% if @test_plan_cases.empty? %>
     <p class="nodata"><%= l(:label_no_data) %></p>
   <% else %>
-    <%= form_tag({}, :data => {:cm_url => "/projects/#{@project.identifier}/test_plans/#{@test_plan.id}/context_menu"}) do -%>
+    <%= form_tag("/projects/#{@project.identifier}/test_plans/#{@test_plan.id}/assign_test_case",
+                 :method => :delete,
+                 :data => {:cm_url => "/projects/#{@project.identifier}/test_plans/#{@test_plan.id}/context_menu"}) do -%>
       <%= hidden_field_tag 'back_url', url_for(:params => request.query_parameters), :id => nil %>
       <div class="autoscroll">
         <table id="plan_cases" class="list test_case odd-even">
           <thead>
             <tr>
-              <th class="checkbox hide-when-print"></th>
+              <th class="checkbox hide-when-print">
+                <%= check_box_tag 'check_all', '', false, :class => 'toggle-selection',
+                      :title => "#{l(:button_check_all)} / #{l(:button_uncheck_all)}" %>
+              </th>
               <th><%=l(:field_position)%></th>
               <th><%=l(:field_test_case)%></th>
               <th><%=l(:field_environment)%></th>
+              <th><%=l(:field_user)%></th>
               <th><%=l(:field_status)%></th>
               <th class="quick-status"><%=l(:label_quick_status)%></th>
+              <th class="buttons hide-when-print"></th>
             </tr>
           </thead>
           <tbody>
             <% @test_plan_cases.each do |tpc| %>
-              <tr id="plan-case-<%= tpc.id %>" class="plan-case <%= cycle('odd', 'even') %>" data-id="<%= tpc.id %>">
-                <td class="checkbox hide-when-print"></td>
+              <tr id="plan-case-<%= tpc.id %>"
+                  class="plan-case hascontextmenu <%= cycle('odd', 'even') %>"
+                  data-id="<%= tpc.id %>">
+                <td class="checkbox hide-when-print">
+                  <%= check_box_tag 'ids[]', tpc.test_case_id, false, :id => nil %>
+                </td>
                 <td class="position"><%= tpc.position %></td>
                 <td>
                   <% if @test_plan.editable?(User.current) %>
@@ -117,6 +128,7 @@
                               project_test_plan_test_case_path(project_id: @project, test_plan_id: @test_plan.id, id: tpc.test_case_id) %>
                 </td>
                 <td class="environment"><%= tpc.display_environment %></td>
+                <td class="user"><%= tpc.test_case.user&.name %></td>
                 <td>
                   <% status = tpc.execution_status %>
                   <span class="status <%= status ? status.key : 'not_run' %>"><%= status ? status.name : l(:label_status_not_run) %></span>
@@ -125,10 +137,21 @@
                   <% if @test_plan.editable?(User.current) || User.current.allowed_to?(:edit_test_case_executions, @project) %>
                     <%= select_tag 'status',
                           options_for_select(@statuses.map { |s| [s.name, s.id] }, tpc.test_case_execution&.status_id),
-                          data: { url: project_test_plan_test_plan_case_status_path(@project, @test_plan.id, tpc.id) },
+                          data: { url: project_test_plan_update_plan_case_status_path(@project, @test_plan.id, tpc.id) },
                           class: 'quick-status-select', prompt: tpc.test_case_execution&.status ? false : l(:label_status_not_run) %>
                   <% else %>
                     <%= l(:label_none) %>
+                  <% end %>
+                </td>
+                <td class="buttons hide-when-print">
+                  <%= link_to_context_menu %>
+                  <% if @test_plan.editable?(User.current) %>
+                    <%= link_to l(:label_relation_delete),
+                                "/projects/#{@project.identifier}/test_plans/#{@test_plan.id}/assign_test_case/#{tpc.test_case_id}",
+                                :method => :delete,
+                                :data => { :confirm => l(:text_are_you_sure) },
+                                :title => l(:label_relation_delete),
+                                :class => 'icon icon-del' %>
                   <% end %>
                 </td>
               </tr>
@@ -136,6 +159,16 @@
           </tbody>
         </table>
       </div>
+      <% if @test_plan.editable?(User.current) %>
+        <p class="buttons hide-when-print">
+          <%# Submitting the form natively keeps every checked ids[] value; the
+              context-menu AJAX path is not involved here. %>
+          <%= link_to l(:label_relation_delete), '#', :class => 'icon icon-del',
+                :onclick => "if (confirm(#{escape_javascript(l(:text_are_you_sure)).to_json})) " \
+                            "{ var f = this.closest('form'); if (f) { f.submit(); } } return false;" %>
+          <em class="info"><%= l(:text_bulk_unassign_hint) %></em>
+        </p>
+      <% end %>
     <% end -%>
   <% end %>
 </div>
@@ -155,6 +188,7 @@
     <%= submit_tag l(:button_add) %>
     <%= link_to l(:button_cancel), '#', id: 'cancel-assign' %>
   <% end %>
+  <%= javascript_tag "observeAutocompleteField('test_case_id', '#{escape_javascript(project_auto_complete_test_cases_path(:project_id => @project))}')" %>
 </div>
 
 <% content_for :sidebar do %>
