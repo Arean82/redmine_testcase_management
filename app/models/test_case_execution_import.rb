@@ -115,6 +115,7 @@ class TestCaseExecutionImport < Import
     if status_label.present?
       status = TestExecutionStatus.canonical(status_label) ||
                TestExecutionStatus.canonical(status_label.to_s.downcase.gsub(/\s+/, "_")) ||
+               TestExecutionStatus.all.find { |s| s.name.casecmp?(status_label.to_s.strip) } ||
                legacy_status(status_label)
       attributes["status_id"] = status.id if status
     end

@@ -366,7 +366,7 @@ Plugin settings (*Administration -> Plugins -> Redmine Testcase Management -> Co
 
 ## Known limitations
 
-* **Imports use canonical values, not localised labels.** Fixed-value columns accept the plugin's
+* **Imports accept both canonical values and localised labels.** Fixed-value columns accept the plugin's
   internal identifiers: case state `draft|active|deprecated|archived`, plan state
   `draft|ready|running|closed|archived`, execution status
   `not_run|in_progress|passed|failed|on_hold|not_applicable` (plus the legacy `Succeed` /

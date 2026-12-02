@@ -96,7 +96,9 @@ class TestCaseImport < Import
     }
 
     if (case_state = row_value(row, "case_state"))
-      attributes["case_state"] = case_state if TestCase::CASE_STATES.include?(case_state.to_s)
+      normalized = case_state.to_s.strip.downcase
+      matched = TestCase::CASE_STATES.find { |s| s == normalized || l("label_case_state_#{s}", default: s).downcase == normalized }
+      attributes["case_state"] = matched if matched
     end
     if (priority = row_value(row, "priority"))
       attributes["priority"] = priority

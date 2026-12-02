@@ -67,7 +67,9 @@ class TestPlanImport < Import
     }
 
     if (plan_state = row_value(row, "plan_state"))
-      attributes["plan_state"] = plan_state if TestPlan::PLAN_STATES.include?(plan_state.to_s)
+      normalized = plan_state.to_s.strip.downcase
+      matched = TestPlan::PLAN_STATES.find { |s| s == normalized || l("label_plan_state_#{s}", default: s).downcase == normalized }
+      attributes["plan_state"] = matched if matched
     end
 
     if (source_plan = row_value(row, "source_plan"))
