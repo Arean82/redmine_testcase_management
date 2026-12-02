@@ -126,7 +126,7 @@ class TestCaseExecutionsController < ApplicationController
       create_params[:duration_seconds] = test_case_execution_params[:duration_seconds] if test_case_execution_params[:duration_seconds].present?
       @test_case_execution = TestCaseExecution.new(create_params)
       if params[:attachments].present?
-        @test_case_execution.save_attachments params.require(:attachments).permit!
+        @test_case_execution.save_attachments params[:attachments].to_unsafe_h
       end
       if @test_case_execution.valid?
         @test_case_execution.save
@@ -192,7 +192,7 @@ class TestCaseExecutionsController < ApplicationController
       @test_case_execution.build_url = test_case_execution_params[:build_url] if test_case_execution_params[:build_url].present?
       @test_case_execution.duration_seconds = test_case_execution_params[:duration_seconds] if test_case_execution_params[:duration_seconds].present?
       if params[:attachments].present?
-        @test_case_execution.save_attachments params.require(:attachments).permit!
+        @test_case_execution.save_attachments params[:attachments].to_unsafe_h
       end
       if @test_case_execution.save
         render_attachment_warning_if_needed @test_case_execution

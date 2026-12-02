@@ -107,7 +107,7 @@ class TestCasesController < ApplicationController
         @test_case.test_plan_cases.build(test_plan: @test_plan)
       end
       if params[:attachments].present?
-        @test_case.save_attachments params.require(:attachments).permit!
+        @test_case.save_attachments params[:attachments].to_unsafe_h
       end
       if @test_case.valid?
         @test_case.save
@@ -181,7 +181,7 @@ class TestCasesController < ApplicationController
     user = User.find(test_case_params[:user])
     update_params[:user_id] = user.id if user.present?
     if params[:attachments].present?
-      @test_case.save_attachments params.require(:attachments).permit!
+      @test_case.save_attachments params[:attachments].to_unsafe_h
     end
     if @test_case.update(update_params)
       flash[:notice] = l(:notice_successful_update)
