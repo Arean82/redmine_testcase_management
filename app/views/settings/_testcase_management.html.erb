@@ -30,3 +30,25 @@
    <%= number_field_tag("settings[issue_executions_limit]",
                         settings["issue_executions_limit"].presence || 50,
                         { min: 1, step: 1 }) %></p>
+
+<p>
+  <label>Documentation</label>
+  <button type="button" class="small" onclick="document.getElementById('tcm-user-manual-modal').style.display='flex';">User Manual</button>
+</p>
+
+<div id="tcm-user-manual-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+  <div style="background:#fff; border-radius:8px; width:760px; max-width:92vw; max-height:85vh; display:flex; flex-direction:column; box-shadow:0 8px 30px rgba(0,0,0,0.2);">
+    <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 18px; border-bottom:1px solid #e2e8f0;">
+      <strong style="font-size:15px;">Redmine Testcase Management — User Manual</strong>
+      <button type="button" class="small" onclick="document.getElementById('tcm-user-manual-modal').style.display='none';">Close</button>
+    </div>
+    <div style="padding:16px 20px; overflow-y:auto; font-size:13px; line-height:1.55;">
+      <% manual_path = File.expand_path('../../../../docs/USER_MANUAL.md', __FILE__) %>
+      <% if File.exist?(manual_path) %>
+        <%= Redmine::WikiFormatting.to_html(Setting.text_formatting, File.read(manual_path)).html_safe %>
+      <% else %>
+        <p>User manual not found.</p>
+      <% end %>
+    </div>
+  </div>
+</div>
