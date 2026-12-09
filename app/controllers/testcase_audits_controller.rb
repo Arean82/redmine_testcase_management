@@ -1,6 +1,8 @@
 # Dedicated change-history view for test cases, test plans and test case
 # executions (GET /projects/:project_id/:type/:id/history).
 class TestcaseAuditsController < ApplicationController
+  accept_api_auth :show
+
   include ApplicationsHelper
 
   before_action :find_project_id
@@ -17,9 +19,35 @@ class TestcaseAuditsController < ApplicationController
                limit(200).
                to_a
     @title = l(:label_testcase_history)
+
+    respond_to do |format|
+      format.html
+      format.json do
+        render :json => {
+          :auditable => {
+            :type => @auditable.class.name,
+            :id => @auditable.id,
+            :label => @auditable_label
+          },
+          :audits => @audits.map { |audit| audit_json(audit) }
+        }
+      end
+    end
   end
 
   private
+
+  def audit_json(audit)
+    {
+      :id => audit.id,
+      :action => audit.action,
+      :user_id => audit.user_id,
+      :user => audit.user&.login,
+      :notes => audit.notes,
+      :changes => audit.changes_data,
+      :created_at => audit.created_at
+    }
+  end
 
   def find_auditable
     type = params[:type].to_s

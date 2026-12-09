@@ -1,5 +1,7 @@
 # Project-level catalogue of test environments.
 class TestEnvironmentsController < ApplicationController
+  accept_api_auth :index, :create, :update, :destroy
+
   include ApplicationsHelper
 
   before_action :find_project_id
@@ -9,6 +11,11 @@ class TestEnvironmentsController < ApplicationController
   def index
     @environments = TestEnvironment.where(:project_id => @project.id).ordered.to_a
     @test_environment = TestEnvironment.new(:project_id => @project.id)
+
+    respond_to do |format|
+      format.html
+      format.json { render :json => @environments.map { |environment| environment_json(environment) } }
+    end
   end
 
   def create
@@ -16,10 +23,16 @@ class TestEnvironmentsController < ApplicationController
     @test_environment.safe_attributes = environment_attributes
     if @test_environment.save
       flash[:notice] = l(:notice_successful_create)
-      redirect_to project_test_environments_path(@project)
+      respond_to do |format|
+        format.html { redirect_to project_test_environments_path(@project) }
+        format.json { render :json => environment_json(@test_environment), :status => :created }
+      end
     else
       @environments = TestEnvironment.where(:project_id => @project.id).ordered.to_a
-      render :index, :status => :unprocessable_entity
+      respond_to do |format|
+        format.html { render :index, :status => :unprocessable_entity }
+        format.json { render :json => { :errors => @test_environment.errors.full_messages }, :status => :unprocessable_entity }
+      end
     end
   end
 
@@ -30,19 +43,38 @@ class TestEnvironmentsController < ApplicationController
     if @test_environment.save
       sync_test_case_environment_names
       flash[:notice] = l(:notice_successful_update)
-      redirect_to project_test_environments_path(@project)
+      respond_to do |format|
+        format.html { redirect_to project_test_environments_path(@project) }
+        format.json { render :json => environment_json(@test_environment) }
+      end
     else
-      render :edit, :status => :unprocessable_entity
+      respond_to do |format|
+        format.html { render :edit, :status => :unprocessable_entity }
+        format.json { render :json => { :errors => @test_environment.errors.full_messages }, :status => :unprocessable_entity }
+      end
     end
   end
 
   def destroy
     @test_environment.destroy
     flash[:notice] = l(:notice_successful_delete)
-    redirect_to project_test_environments_path(@project)
+    respond_to do |format|
+      format.html { redirect_to project_test_environments_path(@project) }
+      format.json { head :no_content }
+    end
   end
 
   private
+
+  def environment_json(environment)
+    {
+      :id => environment.id,
+      :project_id => environment.project_id,
+      :name => environment.name,
+      :description => environment.description,
+      :position => environment.position
+    }
+  end
 
   def find_environment
     @test_environment = TestEnvironment.where(:project_id => @project.id).find(params[:id])

@@ -2,6 +2,8 @@
 # (project_id IS NULL) are seeded and shown read-only; projects can add, edit
 # and delete their own statuses.
 class TestExecutionStatusesController < ApplicationController
+  accept_api_auth :index, :create, :update, :destroy
+
   include ApplicationsHelper
 
   before_action :find_project_id
@@ -12,6 +14,11 @@ class TestExecutionStatusesController < ApplicationController
     @statuses = TestExecutionStatus.system.ordered.to_a +
                 TestExecutionStatus.where(:project_id => @project.id).ordered.to_a
     @test_execution_status = TestExecutionStatus.new(:project_id => @project.id)
+
+    respond_to do |format|
+      format.html
+      format.json { render :json => @statuses.map { |status| status_json(status) } }
+    end
   end
 
   def create
@@ -22,11 +29,16 @@ class TestExecutionStatusesController < ApplicationController
 
     if @test_execution_status.save
       flash[:notice] = l(:notice_successful_create)
-      redirect_to project_test_execution_statuses_path(@project)
+      return respond_created do
+        render :json => status_json(@test_execution_status), :status => :created
+      end
     else
       @statuses = TestExecutionStatus.system.ordered.to_a +
                   TestExecutionStatus.where(:project_id => @project.id).ordered.to_a
-      render :index, :status => :unprocessable_entity
+      respond_to do |format|
+        format.html { render :index, :status => :unprocessable_entity }
+        format.json { render :json => { :errors => @test_execution_status.errors.full_messages }, :status => :unprocessable_entity }
+      end
     end
   end
 
@@ -36,9 +48,14 @@ class TestExecutionStatusesController < ApplicationController
     @test_execution_status.safe_attributes = status_attributes
     if @test_execution_status.save
       flash[:notice] = l(:notice_successful_update)
-      redirect_to project_test_execution_statuses_path(@project)
+      return respond_created do
+        render :json => status_json(@test_execution_status)
+      end
     else
-      render :edit, :status => :unprocessable_entity
+      respond_to do |format|
+        format.html { render :edit, :status => :unprocessable_entity }
+        format.json { render :json => { :errors => @test_execution_status.errors.full_messages }, :status => :unprocessable_entity }
+      end
     end
   end
 
@@ -49,11 +66,44 @@ class TestExecutionStatusesController < ApplicationController
       # Statuses that are still referenced by executions must not disappear.
       flash[:error] = @test_execution_status.errors.full_messages.join(', ').presence ||
                       l(:error_delete_failure)
+      return respond_delete_failed
     end
-    redirect_to project_test_execution_statuses_path(@project)
+
+    respond_to do |format|
+      format.html { redirect_to project_test_execution_statuses_path(@project) }
+      format.json { head :no_content }
+    end
   end
 
   private
+
+  def respond_created
+    respond_to do |format|
+      format.html { redirect_to project_test_execution_statuses_path(@project) }
+      format.json { yield }
+    end
+  end
+
+  def respond_delete_failed
+    respond_to do |format|
+      format.html { redirect_to project_test_execution_statuses_path(@project) }
+      format.json { render :json => { :errors => @test_execution_status.errors.full_messages }, :status => :unprocessable_entity }
+    end
+  end
+
+  def status_json(status)
+    {
+      :id => status.id,
+      :project_id => status.project_id,
+      :key => status.key,
+      :name => status.name,
+      :category => status.category,
+      :position => status.position,
+      :color => status.color,
+      :is_default => status.is_default,
+      :is_final => status.is_final
+    }
+  end
 
   def find_status
     @test_execution_status = TestExecutionStatus.where(:project_id => @project.id).find(params[:id])
